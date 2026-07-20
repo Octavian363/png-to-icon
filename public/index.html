@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Maker</title>
+    
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+
+    <style>
+        /* Custom Font Import */
+        @font-face {
+            font-family: 'Early Quake';
+            src: url('Early Quake DEMO.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* Neo-Brutalist Comic Light Style - Landscape layout */
+        body {
+            font-family: 'Early Quake', 'Courier New', Courier, monospace;
+            background-color: #e0e0e0; /* Gray canvas background */
+            color: #000000;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .converter-card {
+            background-color: #ffffff;
+            border: 3px solid #000000;
+            border-radius: 32px;
+            padding: 40px;
+            width: 100%;
+            max-width: 960px; /* Wider container for horizontal layout */
+            box-shadow: 12px 12px 0px #000000;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: normal; /* No fake bold for clean readability */
+            margin-top: 0;
+            margin-bottom: 30px;
+            color: #000000;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        /* Two-column layout grid */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Left side column wrapper */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Right side column wrapper */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Drag & Drop Zone */
+        .drop-zone {
+            border: 3px dashed #000000;
+            border-radius: 24px;
+            background-color: #ffffff;
+            padding: 50px 20px;
+            cursor: pointer;
+            transition: transform 0.1s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .drop-zone:hover, .drop-zone.drag-over {
+            background-color: #f5fff8;
+        }
+
+        .preview-container {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* STYLING FOR THE CUSTOM FILE.PNG EMOJI */
+        .file-icon-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            user-select: none;
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 12px;
+            object-fit: contain;
+            display: none;
+            border: 3px solid #000000;
+        }
+
+        .drop-text {
+            color: #000000;
+            font-size: 15px;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .formats-text {
+            color: #00cc55;
+            font-size: 11px;
+            font-weight: normal;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        /* Selection Labels */
+        .section-label {
+            font-size: 13px;
+            color: #000000;
+            margin-bottom: 12px;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sizes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .size-box {
+            border: 3px solid #000000;
+            background-color: #ffffff;
+            color: #000000;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: normal;
+            border-radius: 14px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s;
+            box-shadow: 4px 4px 0px #000000;
+        }
+
+        .size-box:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #000000;
+        }
+
+        .size-box.active {
+            background-color: #00ff66; /* Vibrant green */
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000000;
+        }
+
+        /* Config Panels Layout */
+        .panels-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            text-align: left;
+        }
+
+        .config-panel {
+            border: 3px solid #000000;
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 16px;
+            box-shadow: 6px 6px 0px #000000;
+        }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: normal;
+            color: #000000;
+            border-bottom: 2px solid #000000;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .config-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 11px;
+            font-weight: normal;
+        }
+
+        .config-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .row-label {
+            color: #000000;
+            text-transform: uppercase;
+        }
+
+        /* Options group buttons */
+        .options-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        .opt-btn {
+            border: 2px solid #000000;
+            background-color: #ffffff;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.05s;
+        }
+
+        .opt-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .opt-btn.active {
+            background-color: #00ff66;
+        }
+
+        /* Shapes indicators */
+        .shape-rounded { width: 10px; height: 10px; border-radius: 3px; background-color: #000000; }
+        .shape-square { width: 10px; height: 10px; background-color: #000000; }
+        .shape-circle { width: 10px; height: 10px; border-radius: 50%; background-color: #000000; }
+
+        /* Background Indicators */
+        .bg-transparent {
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), 
+                              linear-gradient(-45deg, #ccc 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #ccc 75%), 
+                              linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 4px 4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+        }
+        .bg-white { background-color: #ffffff; width: 14px; height: 14px; border: 1.5px solid #000000; border-radius: 2px;}
+        .bg-black { background-color: #000000; width: 14px; height: 14px; border-radius: 2px;}
+        .bg-border-white { background-color: #ffffff; width: 14px; height: 14px; border: 1.5px solid #00ff66; border-radius: 2px;}
+
+        /* Padding indicators */
+        .pad-text {
+            font-size: 10px;
+            color: #000000;
+            font-weight: normal;
+            font-family: inherit;
+        }
+
+        /* Status message boxes */
+        #status {
+            margin-top: 15px;
+            padding: 12px;
+            border: 3px solid #000000;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: normal;
+            display: none;
+            box-shadow: 4px 4px 0px #000000;
+        }
+        .info { background-color: #e6f7ff; color: #004488; }
+        .error { background-color: #ffe6e6; color: #880000; }
+        .success { background-color: #e6ffe6; color: #006622; }
+
+        /* Action Buttons Area */
+        #downloadArea {
+            margin-top: auto; /* Pushes to the bottom of the left column */
+        }
+
+        .download-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 0;
+            background-color: #cccccc;
+            color: #777777;
+            border: 3px solid #000000;
+            text-decoration: none;
+            border-radius: 16px;
+            font-weight: normal;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.1s ease-in-out;
+            cursor: not-allowed;
+            box-shadow: 5px 5px 0px #000000;
+            text-transform: uppercase;
+        }
+        
+        .download-btn.ready {
+            background-color: #00ff66;
+            color: #000000;
+            cursor: pointer;
+        }
+
+        .download-btn.ready:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0px #000000;
+        }
+
+        .download-btn.ready:active {
+            transform: translate(3px, 3px);
+            box-shadow: 2px 2px 0px #000000;
+        }
+
+        .zip-contains-text {
+            margin-top: 20px;
+            font-size: 11px;
+            color: #555555;
+            font-weight: normal;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* Responsive stack for very small viewports */
+        @media (max-width: 768px) {
+            .workspace {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="converter-card">
+        <h1>Icon Maker</h1>
+        
+        <div class="workspace">
+            
+            <div class="left-column">
+                <div class="drop-zone" id="dropZone">
+                    <div class="preview-container">
+                        <img src="/file.png" alt="File Icon" class="file-icon-img" id="folderIcon">
+                        <img id="imagePreview" alt="Preview">
+                    </div>
+                    <div class="drop-text" id="promptText">Drop image here</div>
+                    <div class="formats-text" id="subText">png, jpg, jpeg, jfif, pjp or svg</div>
+                    <input type="file" id="imageInput" accept="image/png, image/jpeg, image/jpg, image/pjpeg, image/svg+xml, .jfif, .pjp">
+                </div>
+
+                <div id="status"></div>
+
+                <div id="downloadArea">
+                    <button id="downloadLink" class="download-btn" disabled>Download ZIP (0 files)</button>
+                    <div class="zip-contains-text" id="zipContainsText">
+                        Files: 16x16.png, 32x32.png, 48x48.png, 180x180.png, 192x192.png + .ico
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="section-label">Select Sizes</div>
+                <div class="sizes-grid">
+                    <div class="size-box active" data-size="16">16</div>
+                    <div class="size-box active" data-size="32">32</div>
+                    <div class="size-box active" data-size="48">48</div>
+                    <div class="size-box" data-size="64">64</div>
+                    <div class="size-box" data-size="128">128</div>
+                    <div class="size-box active" data-size="180">180</div>
+                    <div class="size-box active" data-size="192">192</div>
+                    <div class="size-box" data-size="256">256</div>
+                </div>
+
+                <div class="panels-container">
+                    <div class="config-panel" id="tabPanel">
+                        <div class="panel-title">Tiny Icons (16-32px)</div>
+                        <div class="config-row">
+                            <span class="row-label">shape</span>
+                            <div class="options-group" data-param="shape">
+                                <div class="opt-btn active" data-value="rounded"><div class="shape-rounded"></div></div>
+                                <div class="opt-btn" data-value="square"><div class="shape-square"></div></div>
+                                <div class="opt-btn" data-value="circle"><div class="shape-circle"></div></div>
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <span class="row-label">bg</span>
+                            <div class="options-group" data-param="background">
+                                <div class="opt-btn active" data-value="transparent"><div class="bg-transparent"></div></div>
+                                <div class="opt-btn" data-value="white"><div class="bg-white"></div></div>
+                                <div class="opt-btn" data-value="black"><div class="bg-black"></div></div>
+                                <div class="opt-btn" data-value="custom-white"><div class="bg-border-white"></div></div>
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <span class="row-label">padding</span>
+                            <div class="options-group" data-param="padding">
+                                <div class="opt-btn active" data-value="0"><span class="pad-text">0</span></div>
+                                <div class="opt-btn" data-value="10"><span class="pad-text">10</span></div>
+                                <div class="opt-btn" data-value="20"><span class="pad-text">20</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="config-panel" id="serpPanel">
+                        <div class="panel-title">Mega Icons (48px+)</div>
+                        <div class="config-row">
+                            <span class="row-label">shape</span>
+                            <div class="options-group" data-param="shape">
+                                <div class="opt-btn active" data-value="rounded"><div class="shape-rounded"></div></div>
+                                <div class="opt-btn" data-value="square"><div class="shape-square"></div></div>
+                                <div class="opt-btn" data-value="circle"><div class="shape-circle"></div></div>
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <span class="row-label">bg</span>
+                            <div class="options-group" data-param="background">
+                                <div class="opt-btn active" data-value="transparent"><div class="bg-transparent"></div></div>
+                                <div class="opt-btn" data-value="white"><div class="bg-white"></div></div>
+                                <div class="opt-btn" data-value="black"><div class="bg-black"></div></div>
+                                <div class="opt-btn" data-value="custom-white"><div class="bg-border-white"></div></div>
+                            </div>
+                        </div>
+                        <div class="config-row">
+                            <span class="row-label">padding</span>
+                            <div class="options-group" data-param="padding">
+                                <div class="opt-btn active" data-value="0"><span class="pad-text">0</span></div>
+                                <div class="opt-btn" data-value="10"><span class="pad-text">10</span></div>
+                                <div class="opt-btn" data-value="20"><span class="pad-text">20</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const imageInput = document.getElementById('imageInput');
+        const folderIcon = document.getElementById('folderIcon');
+        const imagePreview = document.getElementById('imagePreview');
+        const promptText = document.getElementById('promptText');
+        const subText = document.getElementById('subText');
+        const statusDiv = document.getElementById('status');
+        const downloadLink = document.getElementById('downloadLink');
+        const zipContainsText = document.getElementById('zipContainsText');
+        
+        let loadedFile = null;
+
+        // Toggle Active Sizes
+        document.querySelectorAll('.size-box').forEach(box => {
+            box.addEventListener('click', () => {
+                box.classList.toggle('active');
+                updateZipSummary();
+            });
+        });
+
+        // Toggle Configurations Buttons
+        document.querySelectorAll('.options-group').forEach(group => {
+            const buttons = group.querySelectorAll('.opt-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+        });
+
+        function getPanelConfig(panelId) {
+            const panel = document.getElementById(panelId);
+            const config = {};
+            panel.querySelectorAll('.options-group').forEach(group => {
+                const paramName = group.getAttribute('data-param');
+                const activeVal = group.querySelector('.opt-btn.active').getAttribute('data-value');
+                config[paramName] = activeVal;
+            });
+            return config;
+        }
+
+        function updateZipSummary() {
+            const activeSizes = Array.from(document.querySelectorAll('.size-box.active')).map(b => parseInt(b.dataset.size));
+            const pngNames = activeSizes.map(s => `${s}x${s}.png`);
+            const hasIco = activeSizes.some(s => [16, 32, 48].includes(s));
+            const totalFiles = pngNames.length + (hasIco ? 1 : 0);
+
+            downloadLink.textContent = `Download ZIP (${totalFiles} file${totalFiles !== 1 ? 's' : ''})`;
+            
+            let listString = pngNames.join(', ');
+            if (hasIco) {
+                listString += ' + .ico';
+            }
+            zipContainsText.textContent = listString ? `Files: ${listString}` : 'Choose sizes above!';
+
+            if (loadedFile && activeSizes.length > 0) {
+                downloadLink.classList.add('ready');
+                downloadLink.removeAttribute('disabled');
+            } else {
+                downloadLink.classList.remove('ready');
+                downloadLink.setAttribute('disabled', 'true');
+            }
+        }
+
+        function showStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = type;
+            statusDiv.style.display = 'block';
+        }
+
+        function hideStatus() {
+            statusDiv.style.display = 'none';
+        }
+
+        dropZone.addEventListener('click', () => imageInput.click());
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+
+        imageInput.addEventListener('change', () => {
+            if (imageInput.files.length > 0) handleFile(imageInput.files[0]);
+        });
+
+        async function handleFile(file) {
+            const allowedTypes = [
+                'image/png', 
+                'image/jpeg', 
+                'image/jpg', 
+                'image/pjpeg', 
+                'image/svg+xml'
+            ];
+            const allowedExtensions = ['.png', '.jpg', '.jpeg', '.jfif', '.pjp', '.svg'];
+            const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+
+            if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(fileExtension)) {
+                showStatus('Error: Only PNG, JPG, JPEG, JFIF, PJP or SVG files!', 'error');
+                return;
+            }
+
+            loadedFile = file;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                folderIcon.style.display = 'none';
+                imagePreview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+
+            promptText.textContent = file.name;
+            subText.style.display = 'none';
+
+            updateZipSummary();
+            hideStatus();
+        }
+
+        downloadLink.addEventListener('click', async () => {
+            if (!loadedFile) return;
+
+            const activeSizes = Array.from(document.querySelectorAll('.size-box.active')).map(b => parseInt(b.dataset.size));
+            if (activeSizes.length === 0) {
+                showStatus('Pick at least one size!', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', loadedFile);
+
+            try {
+                showStatus('Sending image...', 'info');
+                downloadLink.setAttribute('disabled', 'true');
+
+                const uploadResponse = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!uploadResponse.ok) throw new Error('Upload failed.');
+                const { jobId } = await uploadResponse.json();
+
+                showStatus('Creating files...', 'info');
+
+                const tabConfig = getPanelConfig('tabPanel');
+                const serpConfig = getPanelConfig('serpPanel');
+
+                const convertResponse = await fetch('/convert', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ jobId, sizes: activeSizes, tabConfig, serpConfig })
+                });
+
+                if (!convertResponse.ok) throw new Error('Failed to generate files.');
+                const convertResult = await convertResponse.json();
+
+                if (convertResult.success) {
+                    showStatus('Done! Downloading starting now.', 'success');
+                    
+                    const tempAnchor = document.createElement('a');
+                    tempAnchor.href = convertResult.downloadUrl;
+                    tempAnchor.setAttribute('download', '');
+                    document.body.appendChild(tempAnchor);
+                    tempAnchor.click();
+                    document.body.removeChild(tempAnchor);
+                }
+
+            } catch (error) {
+                showStatus(error.message || 'An error occurred.', 'error');
+            } finally {
+                downloadLink.removeAttribute('disabled');
+            }
+        });
+
+        // Init configurations
+        updateZipSummary();
+    </script>
+</body>
+</html>
